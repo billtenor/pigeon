@@ -1,0 +1,44 @@
+# pigeon
+
+Run commands on a faster machine, as a prefix.
+
+```
+pigeon --bind fastbox:~/pigeon/myproject   # once per directory
+pigeon --push npm test                     # sync local files, then run remotely
+pigeon npm run build                       # run remotely, output streams back
+pigeon --pull coverage/                    # bring results home
+```
+
+Your code stays on the local machine, where you (or your coding agent) edit it.
+`pigeon` copies it to a bound directory on a remote machine over ssh, runs the
+command there, and streams stdout, stderr and the exit code back. A command
+without the prefix runs locally as usual.
+
+pigeon is built for coding agents that live on a slow machine and
+spend most of their wall-clock time waiting on builds and tests.
+
+## Status
+
+Design stage. Nothing is implemented yet. The design (in Chinese) is in
+[docs/design.zh.md](docs/design.zh.md).
+
+## Design in short
+
+- **Stateless prefix.** Every remote command says so itself; there is no
+  "enter remote mode". Forgetting the prefix just runs the command locally.
+- **Explicit sync.** `--push` and `--pull` move files; nothing syncs behind your
+  back. `.gitignore` decides which files are synced.
+- **Per-directory binding.** `pigeon --bind host:dir` writes `.pigeon/` into the
+  current directory. Subdirectories find it by walking up, like git finds `.git`.
+- **Plain ssh.** Hosts are `~/.ssh/config` aliases; connections are reused with
+  ControlMaster. The target needs only Python 3, rsync and git.
+- **No runtime management.** The target machine's login shell provides the
+  toolchain (mise, nvm, system packages...). pigeon knows no languages.
+- **Exit code 125** means pigeon itself failed (unreachable host, sync
+  conflict, size limit); any other code is the command's own.
+
+## Agent skill
+
+[skills/pigeon/SKILL.md](skills/pigeon/SKILL.md) teaches a coding agent when
+and how to use pigeon. Link it into the agent's skill directory, for example
+`~/.claude/skills/pigeon`.
