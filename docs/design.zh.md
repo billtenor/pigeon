@@ -30,6 +30,7 @@
 | 同步范围由 gitignore 决定 | 只用 gitignore 规则判断同步哪些文件，`.git` 不同步；没有 pigeon 自己的忽略文件 | gitignore 本来就是项目对「哪些是源码」的定义。按它过滤后通常不大，比如 memsphere 约 43MB |
 | 绑定关系存在本地目录里 | `pigeon --bind <主机>:<远端目录>` 在当前目录写入 `.pigeon/config.toml`，说明这个目录与哪台机器的哪个目录同步；没有全局配置文件 | 用户要求：同步关系是目录自己的状态，而不是全局规则。每个目录显式绑定，一眼能看出对应关系，不同目录可以绑不同机器 |
 | 子目录向上查找绑定 | 在任意子目录执行 `pigeon`，从当前目录往上找最近一个有 `.pigeon/config.toml` 的目录，以它为同步根 | 用户要求。和 git 找 `.git` 的方式一致 |
+| 实现语言 Go | 本地单个二进制；SFTP 用 `pkg/sftp` 接在系统 ssh 的管道上 | 用户决定。能沿用用户的 ssh 配置和连接复用，分发简单 |
 | 工具名 `pigeon` | 命令、状态目录 `.pigeon/`、输出前缀 `[pigeon]` 都用这个名字 | 用户选定。信鸽把东西带过去再带回来，正好对应 push、执行、pull；比原来的 `rx` 好念，也不和已有命令或软件包重名 |
 | 远端只需要 ssh server | 远端不部署任何程序，不要求 Python、git；执行靠 ssh 本身，文件操作靠 sshd 自带的 SFTP | 用户要求：只要对方有 ssh server 就应该能用。原方案的远端 helper 只是实现上的方便，不是必需 |
 | 传输：有 rsync 用 rsync，没有就用 SFTP | 远端装了 rsync 时，文件内容用 rsync 传（有块级增量）；没有时用 SFTP 整个文件传 | 用户决定。rsync 走 ssh 时要在远端启动 rsync 程序本身（不是 rsync 服务），所以要求远端装了它；SFTP 是 sshd 自带的 |
@@ -286,7 +287,7 @@ dir = "/home/gamer/pigeon/memsphere-master"        # 远端目录，绑定时已
 - **实现**：只在本地运行，远端没有任何代码。
   - 本地依赖：`ssh`、`git`；有 `rsync` 时用它传输。
   - 需要一个 SFTP 客户端，跑在 `ssh 主机 -s sftp` 的标准输入输出上，这样能沿用用户的 ssh 配置和连接复用。
-  - **实现语言（待定）**：倾向 Go，有现成的 SFTP 库（pkg/sftp）可以直接接在 ssh 子进程上，编译成单个二进制，方便开源发布。Python 标准库没有 SFTP，需要自己实现 SFTP 协议的客户端部分。
+  - **实现语言：Go**（用户决定，也熟悉 Go）。`pkg/sftp` 可以直接接在 `ssh -s sftp` 子进程的管道上；编译成单个二进制，Linux、macOS 各架构交叉编译后发布到 GitHub Releases。
   - 安装到 `~/.local/bin/pigeon`。
 - **代码位置**：独立仓库 `~/Workspace/github/billtenor/pigeon`，以后准备开源（用户决定）。它是跨项目的机器级工具，不属于 memsphere。
   - 因为面向开源，仓库里面向使用者的内容（README、SKILL.md、`--help`、报错信息）用英文；本技术方案作为设计记录放在 `docs/design.zh.md`。
