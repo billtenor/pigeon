@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: vet
+        run: go vet ./... && go vet -tags integration ./...
+      - name: unit tests
+        run: go test ./...
+      - name: build for macOS
+        run: GOOS=darwin GOARCH=arm64 go build -o /dev/null ./cmd/pigeon && GOOS=darwin GOARCH=amd64 go build -o /dev/null ./cmd/pigeon
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Start ssh targets
+        run: |
+          command -v rsync || (sudo apt-get update && sudo apt-get install -y rsync)
+          # One target with rsync and bash, one with neither rsync nor bash as login shell.
+          docker build -q -t pigeon-sshd-rsync --build-arg RSYNC=1 --build-arg LOGIN_SHELL=/bin/bash test/sshd
+          docker build -q -t pigeon-sshd-sftp --build-arg RSYNC=0 --build-arg LOGIN_SHELL=/bin/zsh test/sshd
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/pigeon_it
+          chmod 644 ~/.ssh/pigeon_it.pub
+          docker run -d -p 2201:22 -v ~/.ssh/pigeon_it.pub:/home/tester/.ssh/authorized_keys:ro pigeon-sshd-rsync
+          docker run -d -p 2202:22 -v ~/.ssh/pigeon_it.pub:/home/tester/.ssh/authorized_keys:ro pigeon-sshd-sftp
+          for target in "pigeon-rsync 2201" "pigeon-sftp 2202"; do
+            set -- $target
+            printf 'Host %s\n  HostName 127.0.0.1\n  Port %s\n  User tester\n  IdentityFile ~/.ssh/pigeon_it\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n  LogLevel ERROR\n' "$1" "$2" >> ~/.ssh/config
+          done
+          for h in pigeon-rsync pigeon-sftp; do
+            for i in $(seq 30); do ssh -o BatchMode=yes "$h" true && break; sleep 1; done
+          done
+      - name: integration tests
+        env:
+          PIGEON_TEST_HOSTS: pigeon-rsync=rsync,pigeon-sftp=sftp
+        run: go test -tags integration -count=1 -v ./test/integration/
