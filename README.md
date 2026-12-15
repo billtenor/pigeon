@@ -19,8 +19,22 @@ spend most of their wall-clock time waiting on builds and tests.
 
 ## Status
 
-Design stage. Nothing is implemented yet. The design (in Chinese) is in
+Early, usable. Remote targets: Linux, macOS and BSD with an ssh server. The
+local side runs on Linux and macOS. The design (in Chinese) is in
 [docs/design.zh.md](docs/design.zh.md).
+
+## Install
+
+```
+go install github.com/billtenor/pigeon/cmd/pigeon@latest
+```
+
+or download a binary from the releases page. The local machine needs `ssh`
+and `git`, and uses `rsync` when both sides have it. Hosts are aliases from
+`~/.ssh/config`; key-based login must work without prompts.
+
+On the target, raise sshd's `MaxSessions` (default 10) if several agents will
+run pigeon at once, since they share one connection.
 
 ## Design in short
 
