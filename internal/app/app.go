@@ -4,7 +4,6 @@ package app
 import (
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"os/exec"
 	"path"
@@ -146,17 +145,9 @@ func destroy(b *binding.Binding) error {
 	if err := h.EnsureMaster(); err != nil {
 		return err
 	}
-	s, err := h.SFTP()
-	if err != nil {
-		return err
-	}
-	defer s.Close()
-	if _, err := s.Lstat(b.Dir); err == nil {
-		if err := s.RemoveAll(b.Dir); err != nil {
-			return fmt.Errorf("delete remote directory %s: %v", b.Dir, err)
-		}
-	} else if !errors.Is(err, fs.ErrNotExist) {
-		return err
+	// One rm -rf instead of an SFTP round trip per file.
+	if _, err := h.Output("rm -rf -- " + remote.Quote(b.Dir)); err != nil {
+		return fmt.Errorf("delete remote directory %s: %v", b.Dir, err)
 	}
 	if err := binding.Remove(b.Root); err != nil {
 		return err
