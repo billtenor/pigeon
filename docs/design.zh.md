@@ -138,6 +138,8 @@ dir = "/home/gamer/pigeon/memsphere-master"        # 远端目录，绑定时已
 ### 4.3 路径推算
 
 - **远端工作目录** = 绑定的远端目录 + 当前目录相对同步根的路径。在子目录里执行 `pigeon` 也能对上。
+  - 例：同步根 `/home/dev/ws/memsphere` 绑定 `steamos:/home/gamer/pigeon/memsphere`。在 `/home/dev/ws/memsphere` 执行 `pigeon ls`，就是在 `/home/gamer/pigeon/memsphere` 执行 `ls`；在 `/home/dev/ws/memsphere/src/cli` 执行，就是在 `/home/gamer/pigeon/memsphere/src/cli` 执行。
+  - 远端没有对应目录时（比如本地新建的目录还没 push，或者是只在本地存在的被忽略目录），不退回到远端目录根上执行，直接报错返回 125：`[pigeon] 远端没有目录 src/new（还没 push？）`。退回别的目录执行，命令会在 Agent 意料之外的位置运行。
 - **参数里的路径**：凡是以同步根绝对路径开头的参数，把这个前缀换成远端目录。只换前缀精确匹配的参数，不做猜测。
 - **输出里的路径**：stdout/stderr 中出现的远端目录前缀，换回同步根路径。这样报错位置 Agent 可以直接用 Read 打开。替换按字节流进行，处理好跨缓冲块边界的情况。
 
@@ -231,6 +233,7 @@ dir = "/home/gamer/pigeon/memsphere-master"        # 远端目录，绑定时已
 - **命令本身的退出码原样返回**。
 - **pigeon 自身的错误**统一返回 **125**（与 `docker run`、`env` 的惯例一致），并在 stderr 打出 `[pigeon]` 开头的说明。包括这些情况：
   - 找不到绑定（§4.2）；
+  - 远端没有当前目录对应的目录（§4.3）；
   - 绑定时目录不在 git work tree 内，或远端目录归属冲突（§4.1）；
   - 目标机不可达；
   - 同步冲突；
