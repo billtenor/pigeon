@@ -27,6 +27,11 @@ If it reports no binding, do not bind one yourself: ask the user.
    `pigeon --pull coverage/ report.xml`. Files are pulled into the same paths
    locally.
 
+Sync is a plain overwrite in one direction: a push makes the remote match your
+local files, a pull overwrites local files with the remote ones that changed.
+There is no conflict check. Treat the remote copy as run-only and never edit
+source files there.
+
 ## What to run remotely
 
 Good: build, compile, test, lint, typecheck, and installing dependencies for
@@ -48,9 +53,9 @@ files in an editor.
 - Paths under the local project in arguments and output are translated
   automatically, so error locations can be opened locally.
 - Exit code 125 together with stderr lines starting with `[pigeon]` means
-  pigeon itself failed (host unreachable, sync conflict, size limit, lock
-  held by a running command). It says nothing about the code. Read the
-  message; if the host is unreachable, run the command locally instead.
-- Do not use `--bind`, `--destroy` or `--force` on your own. Choosing a
-  machine, deleting a remote directory and overwriting someone else's changes
-  are the user's decisions.
+  pigeon itself failed (usage error, no binding, push/pull failed, size
+  limit). Exit code 255 with an ssh error message means the connection
+  failed. Neither says anything about the code. If the host is unreachable,
+  run the command locally instead.
+- Do not use `--bind` or `--destroy` on your own. Choosing a machine and
+  deleting a remote directory are the user's decisions.

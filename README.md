@@ -26,8 +26,10 @@ Design stage. Nothing is implemented yet. The design (in Chinese) is in
 
 - **Stateless prefix.** Every remote command says so itself; there is no
   "enter remote mode". Forgetting the prefix just runs the command locally.
-- **Explicit sync.** `--push` and `--pull` move files; nothing syncs behind your
-  back. `.gitignore` decides which files are synced.
+- **Explicit, one-way sync.** `--push` and `--pull` move files; nothing syncs
+  behind your back. A push overwrites the remote, a pull overwrites local
+  files; there are no conflict checks or locks. `.gitignore` decides which
+  files are synced.
 - **Per-directory binding.** `pigeon --bind host:dir` writes `.pigeon/` into the
   current directory. Subdirectories find it by walking up, like git finds `.git`.
 - **Only an ssh server on the target.** Nothing is installed remotely: commands
@@ -36,8 +38,9 @@ Design stage. Nothing is implemented yet. The design (in Chinese) is in
   reused with ControlMaster.
 - **No runtime management.** The target machine's login shell provides the
   toolchain (mise, nvm, system packages...). pigeon knows no languages.
-- **Exit code 125** means pigeon itself failed (unreachable host, sync
-  conflict, size limit); any other code is the command's own.
+- **Simple rules.** pigeon adds no checks on top of ssh, rsync and your
+  command. Exit code 125 means pigeon itself failed (usage, binding, sync,
+  size limit); anything else, including ssh's own 255, is passed through.
 
 ## Agent skill
 
