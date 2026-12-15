@@ -42,11 +42,11 @@
 
 | 用法 | 能一起用的选项 | 作用 | 示例 |
 |---|---|---|---|
-| `pigeon <命令> [参数...]` | `--push` `--force` `--max` `--` | 在远端工作目录执行命令（§4.3、§6） | `pigeon npm run build` |
-| `pigeon --push <命令> [参数...]` | `--force` `--max` `--` | 先 push，成功后执行命令；push 失败就不执行 | `pigeon --push npm test` |
-| `pigeon --push` | `--force` `--max` | 只同步：本地 → 远端（§5.3） | `pigeon --push` |
-| `pigeon --pull` | `--force` `--max` | 只同步：远端 → 本地，拉回未被忽略的改动（§5.5） | `pigeon --pull` |
-| `pigeon --pull <路径>...` | `--force` `--max` | 拉回指定的文件或目录，被忽略的也可以拉 | `pigeon --pull coverage/ test-report.xml` |
+| `pigeon <命令> [参数...]` | `--push` `--force` `--max-size` `--` | 在远端工作目录执行命令（§4.3、§6） | `pigeon npm run build` |
+| `pigeon --push <命令> [参数...]` | `--force` `--max-size` `--` | 先 push，成功后执行命令；push 失败就不执行 | `pigeon --push npm test` |
+| `pigeon --push` | `--force` `--max-size` | 只同步：本地 → 远端（§5.3） | `pigeon --push` |
+| `pigeon --pull` | `--force` `--max-size` | 只同步：远端 → 本地，拉回未被忽略的改动（§5.5） | `pigeon --pull` |
+| `pigeon --pull <路径>...` | `--force` `--max-size` | 拉回指定的文件或目录，被忽略的也可以拉 | `pigeon --pull coverage/ test-report.xml` |
 | `pigeon --bind <主机>:<远端目录>` | `--force` | 把当前目录绑定到远端目录（§4.1） | `pigeon --bind steamos:~/pigeon/memsphere-master` |
 | `pigeon --unbind` | 无 | 删除本地绑定，不动远端 | `pigeon --unbind` |
 | `pigeon --status` | 无 | 显示绑定和同步状态 | `pigeon --status` |
@@ -72,7 +72,7 @@
 | `--status` | 无 | — | 显示同步根、主机、远端目录、是否可达、上次 push 的时间、本地未推送的文件数 | **我提出的**，用于自查 |
 | `--destroy` | 无 | — | 删除远端目录和本地绑定 | 讨论中已确定 |
 | `--force` | 无 | 关 | push/pull 时覆盖对方在上次同步后的改动；`--bind` 时接管已被别的本地目录绑定的远端目录，或者使用一个已有内容但没有 pigeon 标记的目录 | 冲突保护的出口 |
-| `--max <大小>` | 数字加单位 `K`/`M`/`G`，比如 `200M` | `50M` | 只对这一次同步放宽大小上限（§5.4） | 用户要求控制同步大小 |
+| `--max-size <大小>` | 数字加单位 `K`/`M`/`G`，比如 `200M` | `50M` | 只对这一次同步放宽大小上限（§5.4） | 用户要求控制同步大小 |
 | `--` | 无 | — | 结束 pigeon 选项；只有命令本身以 `-` 开头时才需要 | 惯例 |
 | `--help` | 无 | — | 显示用法 | 惯例 |
 
@@ -174,7 +174,7 @@ dir = "/home/gamer/pigeon/memsphere-master"        # 远端目录，绑定时已
 ### 5.4 大小上限
 
 - 每次 push/pull 先统计本次需要传输的字节数和文件数。只统计有变化的部分，按完整文件大小计算，是保守的上界。
-- 超过上限时拒绝传输，并列出最大的几项文件和目录，提示两种处理方式：把它们加入 gitignore，或者用 `--max` 放宽这一次的上限。
+- 超过上限时拒绝传输，并列出最大的几项文件和目录，提示两种处理方式：把它们加入 gitignore，或者用 `--max-size` 放宽这一次的上限。
 - 默认上限 **50MB**。按实测 0.19MB/s 约 4–5 分钟。这样 memsphere 首次全量 push（约 43MB）可以通过，而像误带 `tmp/`（214MB）这样的情况会被拦下。
 - 不另设单文件上限：总量上限已经能拦住大文件，并且会列出是哪个文件。
 
