@@ -30,8 +30,10 @@ Design stage. Nothing is implemented yet. The design (in Chinese) is in
   back. `.gitignore` decides which files are synced.
 - **Per-directory binding.** `pigeon --bind host:dir` writes `.pigeon/` into the
   current directory. Subdirectories find it by walking up, like git finds `.git`.
-- **Plain ssh.** Hosts are `~/.ssh/config` aliases; connections are reused with
-  ControlMaster. The target needs only Python 3, rsync and git.
+- **Only an ssh server on the target.** Nothing is installed remotely: commands
+  run through ssh, files move over the server's built-in SFTP, or over rsync
+  when the target has it. Hosts are `~/.ssh/config` aliases; connections are
+  reused with ControlMaster.
 - **No runtime management.** The target machine's login shell provides the
   toolchain (mise, nvm, system packages...). pigeon knows no languages.
 - **Exit code 125** means pigeon itself failed (unreachable host, sync
