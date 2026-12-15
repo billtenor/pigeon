@@ -144,13 +144,15 @@ func downloadFile(s *remote.Session, src, dst string, f fileset.File) error {
 
 // rsync transfers the listed files from src to dst (one side remote). rsync
 // preserves mtimes and permissions and renames each file into place.
+// --ignore-times: pigeon already decided these files changed, and rsync's
+// own size+seconds check would skip a same-size edit within the same second.
 func rsync(b *binding.Binding, files []fileset.File, src, dst string) error {
 	var list bytes.Buffer
 	for _, f := range files {
 		list.WriteString(f.Path)
 		list.WriteByte(0)
 	}
-	cmd := exec.Command("rsync", "-rltp", "--protect-args", "--from0", "--files-from=-",
+	cmd := exec.Command("rsync", "-rltp", "--ignore-times", "--protect-args", "--from0", "--files-from=-",
 		"-e", remote.SSHCommand(), src, dst)
 	cmd.Dir = b.Root
 	cmd.Stdin = &list
