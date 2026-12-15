@@ -20,7 +20,9 @@ If it reports no binding, do not bind one yourself: ask the user.
 1. Edit files locally, as usual. The remote copy does not change by itself.
 2. Push and run in one step: `pigeon --push npm test`.
    After the first push, `pigeon <command>` alone runs against the last pushed
-   version; pigeon warns on stderr when local files changed since then.
+   version. pigeon does not check or warn about unpushed changes: a stale or
+   missing file just makes the remote command fail on its own. Push after
+   editing; `pigeon --status` shows what is unpushed.
 3. Bring back files the command produced, when you need them:
    `pigeon --pull coverage/ report.xml`. Files are pulled into the same paths
    locally.
