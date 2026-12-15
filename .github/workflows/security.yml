@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
@@ -12,6 +14,7 @@ permissions:
 jobs:
   commit-attribution:
     name: Commit attribution
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,8 +28,24 @@ jobs:
         with:
           node-version: 22
 
-      - name: Test the check
-        run: node --test scripts/ci/check-commit-attribution.test.mjs
+      - name: Test the CI scripts
+        run: node --test scripts/ci/check-commit-attribution.test.mjs scripts/ci/ci-change-guard.test.mjs
 
       - name: Check commit authors, committers and co-authors
         run: node scripts/ci/check-commit-attribution.mjs
+
+  gitleaks:
+    name: Gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out complete history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan secrets and private data
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
