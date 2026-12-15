@@ -1,0 +1,37 @@
+name: CI change protection
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: ci-change-guard-publisher
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Publish CI change protection status
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Trusted code from main only; the PR's own files are read through the API.
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inspect PR files without running PR code
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci/ci-change-guard.mjs --publish
