@@ -12,9 +12,10 @@ import (
 
 // Entry is the metadata of one pushed file.
 type Entry struct {
-	Size  int64 `json:"s"`
-	Mtime int64 `json:"m"`
-	Link  bool  `json:"l,omitempty"`
+	Size    int64 `json:"s"`
+	Mtime   int64 `json:"m"`           // unix seconds
+	MtimeNs int64 `json:"n,omitempty"` // unix nanoseconds, when known
+	Link    bool  `json:"l,omitempty"`
 }
 
 // Manifest maps slash paths relative to the sync root to their metadata.
@@ -43,7 +44,7 @@ func (m *Manifest) Marshal() ([]byte, error) { return json.Marshal(m) }
 
 // EntryOf returns the manifest entry describing f.
 func EntryOf(f fileset.File) Entry {
-	return Entry{Size: f.Size, Mtime: f.Mtime, Link: f.IsLink()}
+	return Entry{Size: f.Size, Mtime: f.Mtime, MtimeNs: f.MtimeNs, Link: f.IsLink()}
 }
 
 // FromFiles builds a manifest of files.
@@ -56,13 +57,22 @@ func FromFiles(files []fileset.File, pushedAt int64) *Manifest {
 	return m
 }
 
-// Same reports whether f still matches e. Symlink mtimes cannot be set over
-// SFTP, so links compare by size (the target length) only.
+// Same reports whether f still matches e. Mtimes compare in nanoseconds when
+// both sides know them (local files), so an edit within the same second that
+// keeps the size is still a change; remote files only have seconds. Symlink
+// mtimes cannot be set over SFTP, so links compare by size (the target
+// length) only.
 func Same(e Entry, f fileset.File) bool {
 	if e.Link != f.IsLink() || e.Size != f.Size {
 		return false
 	}
-	return e.Link || e.Mtime == f.Mtime
+	if e.Link {
+		return true
+	}
+	if e.MtimeNs != 0 && f.MtimeNs != 0 {
+		return e.MtimeNs == f.MtimeNs
+	}
+	return e.Mtime == f.Mtime
 }
 
 // Diff compares current files against m: changed are files that are new or

@@ -40,6 +40,17 @@ func TestDiff(t *testing.T) {
 		t.Errorf("deleted = %v", deleted)
 	}
 
+	// Within the same second, nanoseconds decide for local files; remote
+	// files (no nanoseconds) compare by seconds.
+	ns := fileset.File{Path: "f", Size: 1, Mtime: 10, MtimeNs: 10_000_000_001}
+	e := EntryOf(fileset.File{Path: "f", Size: 1, Mtime: 10, MtimeNs: 10_000_000_002})
+	if Same(e, ns) {
+		t.Error("same-second local edit not detected")
+	}
+	if !Same(e, file("f", 1, 10)) {
+		t.Error("remote file with equal seconds reported as changed")
+	}
+
 	// A regular file replacing a link (same size) is a change.
 	if Same(EntryOf(link), file("l", 3, 1)) {
 		t.Error("link vs regular file compared equal")

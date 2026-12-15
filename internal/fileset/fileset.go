@@ -21,8 +21,11 @@ type File struct {
 	Path  string
 	Size  int64
 	Mtime int64 // unix seconds
-	Mode  fs.FileMode
-	Link  string // symlink target; empty for regular files
+	// MtimeNs is the mtime in unix nanoseconds when known (local files);
+	// zero for remote files, whose mtime SFTP reports in whole seconds.
+	MtimeNs int64
+	Mode    fs.FileMode
+	Link    string // symlink target; empty for regular files
 }
 
 // IsLink reports whether f is a symbolic link.
@@ -80,7 +83,7 @@ func Stat(root, rel string) (f File, ok bool, err error) {
 	if err != nil {
 		return File{}, false, err
 	}
-	f = File{Path: rel, Size: fi.Size(), Mtime: fi.ModTime().Unix(), Mode: fi.Mode()}
+	f = File{Path: rel, Size: fi.Size(), Mtime: fi.ModTime().Unix(), MtimeNs: fi.ModTime().UnixNano(), Mode: fi.Mode()}
 	switch {
 	case fi.Mode().IsRegular():
 	case fi.Mode()&fs.ModeSymlink != 0:
