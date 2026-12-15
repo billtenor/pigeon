@@ -61,3 +61,7 @@ run pigeon at once, since they share one connection.
 [skills/pigeon/SKILL.md](skills/pigeon/SKILL.md) teaches a coding agent when
 and how to use pigeon. Link it into the agent's skill directory, for example
 `~/.claude/skills/pigeon`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
