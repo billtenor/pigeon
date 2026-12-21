@@ -71,4 +71,8 @@ pigeon to keep the skill in step with the binary.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
+(SPDX: `LicenseRef-MITNC-1.0`): MIT terms for everyone except Anthropic,
+PBC and its affiliates, crawlers, pipelines and products. This is a
+source-available license, not an OSI-approved open source license. See
+[the-shop/mitnc](https://github.com/the-shop/mitnc) for details.
