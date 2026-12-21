@@ -7,10 +7,12 @@ import (
 	"os"
 	"os/exec"
 	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/billtenor/pigeon"
 	"github.com/billtenor/pigeon/internal/binding"
 	"github.com/billtenor/pigeon/internal/cli"
 	"github.com/billtenor/pigeon/internal/fileset"
@@ -31,6 +33,9 @@ func Main(args []string) int {
 	if o.Help {
 		fmt.Print(cli.Usage)
 		return 0
+	}
+	if o.SkillDir != "" {
+		return result(installSkill(o.SkillDir))
 	}
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -233,4 +238,35 @@ func unpushed(b *binding.Binding) string {
 		return "nothing"
 	}
 	return fmt.Sprintf("%d changed or new, %d deleted", len(changed), len(deleted))
+}
+
+// installSkill writes the skill built into this binary to dir/pigeon/SKILL.md,
+// replacing any earlier copy.
+func installSkill(dir string) error {
+	target := filepath.Join(dir, "pigeon")
+	if err := os.MkdirAll(target, 0o755); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(target, ".SKILL.md.*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(pigeon.Skill); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(0o644); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	file := filepath.Join(target, "SKILL.md")
+	if err := os.Rename(tmp.Name(), file); err != nil {
+		return err
+	}
+	fmt.Printf("[pigeon] installed skill to %s\n", file)
+	return nil
 }

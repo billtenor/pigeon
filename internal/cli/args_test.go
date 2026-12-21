@@ -26,6 +26,8 @@ func TestParseValid(t *testing.T) {
 		{[]string{"--status"}, Options{Status: true}},
 		{[]string{"--destroy"}, Options{Destroy: true}},
 		{[]string{"--help"}, Options{Help: true}},
+		{[]string{"--install-skill", "~/.claude/skills"}, Options{SkillDir: "~/.claude/skills"}},
+		{[]string{"--install-skill=/x"}, Options{SkillDir: "/x"}},
 		{[]string{"--", "-weird", "--push"}, Options{Command: []string{"-weird", "--push"}}},
 		{[]string{"--push", "--", "ls"}, Options{Push: true, Command: []string{"ls"}}},
 		{[]string{"-"}, Options{Command: []string{"-"}}},
@@ -63,6 +65,10 @@ func TestParseInvalid(t *testing.T) {
 		{[]string{"--max-size", "10M", "ls"}, "only applies to"},
 		{[]string{"--push", "--max-size", "lots"}, "invalid size"},
 		{[]string{"--"}, "must be followed by a command"},
+		{[]string{"--install-skill"}, "needs a value"},
+		{[]string{"--install-skill="}, "needs a directory"},
+		{[]string{"--install-skill", "d", "--status"}, "cannot be used together"},
+		{[]string{"--push", "--install-skill", "d"}, "cannot be combined"},
 	}
 	for _, c := range cases {
 		_, err := Parse(c.args)

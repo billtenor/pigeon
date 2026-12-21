@@ -59,8 +59,15 @@ run pigeon at once, since they share one connection.
 ## Agent skill
 
 [skills/pigeon/SKILL.md](skills/pigeon/SKILL.md) teaches a coding agent when
-and how to use pigeon. Link it into the agent's skill directory, for example
-`~/.claude/skills/pigeon`.
+and how to use pigeon. The binary carries the skill of its own version; write
+it into your agent's skill directory:
+
+```
+pigeon --install-skill ~/.claude/skills
+```
+
+This creates `~/.claude/skills/pigeon/SKILL.md`. Run it again after upgrading
+pigeon to keep the skill in step with the binary.
 
 ## License
 

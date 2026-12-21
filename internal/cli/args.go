@@ -22,7 +22,8 @@ type Options struct {
 	Status    bool
 	Destroy   bool
 	Help      bool
-	MaxSize   int64 // bytes; DefaultMaxSize unless --max-size was given
+	SkillDir  string // --install-skill <dir>
+	MaxSize   int64  // bytes; DefaultMaxSize unless --max-size was given
 	Command   []string
 }
 
@@ -35,6 +36,7 @@ const Usage = `Usage:
   pigeon --unbind                       remove the local binding, keep the remote directory
   pigeon --status                       show binding and sync status
   pigeon --destroy                      delete the remote directory and the local binding
+  pigeon --install-skill <dir>          write the agent skill to <dir>/pigeon/SKILL.md
   pigeon --help                         show this help
 
 Options:
@@ -46,7 +48,7 @@ does not start with '-' is the command, passed to the remote side as argv.
 Exit code 125 means pigeon itself failed; any other code is the command's own.
 `
 
-var errNoCommand = errors.New("nothing to do: give a command, or one of --push, --pull, --bind, --unbind, --status, --destroy, --help")
+var errNoCommand = errors.New("nothing to do: give a command, or one of --push, --pull, --bind, --unbind, --status, --destroy, --install-skill, --help")
 
 // Parse parses pigeon's arguments (without the program name).
 func Parse(args []string) (*Options, error) {
@@ -98,6 +100,11 @@ func Parse(args []string) (*Options, error) {
 				if err == nil && o.Bind == "" {
 					err = errors.New("--bind needs <host>:<dir>")
 				}
+			case "--install-skill":
+				o.SkillDir, err = takeValue()
+				if err == nil && o.SkillDir == "" {
+					err = errors.New("--install-skill needs a directory")
+				}
 			case "--max-size":
 				var v string
 				if v, err = takeValue(); err == nil {
@@ -124,7 +131,7 @@ func Parse(args []string) (*Options, error) {
 	for _, e := range []struct {
 		on   bool
 		name string
-	}{{o.Bind != "", "--bind"}, {o.Unbind, "--unbind"}, {o.Pull, "--pull"}, {o.Status, "--status"}, {o.Destroy, "--destroy"}, {o.Help, "--help"}} {
+	}{{o.Bind != "", "--bind"}, {o.Unbind, "--unbind"}, {o.Pull, "--pull"}, {o.Status, "--status"}, {o.Destroy, "--destroy"}, {o.SkillDir != "", "--install-skill"}, {o.Help, "--help"}} {
 		if e.on {
 			exclusive = append(exclusive, e.name)
 		}
