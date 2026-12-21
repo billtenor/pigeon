@@ -278,7 +278,7 @@ dir = "/home/gamer/pigeon/memsphere-master"        # 远端目录，绑定时已
   - 安装到 `~/.local/bin/pigeon`。
 - **代码位置**：独立仓库 `~/Workspace/github/billtenor/pigeon`，以后准备开源（用户决定）。它是跨项目的机器级工具，不属于 memsphere。
   - 因为面向开源，仓库里面向使用者的内容（README、SKILL.md、`--help`、报错信息）用英文；本技术方案作为设计记录放在 `docs/design.zh.md`。
-  - 开源许可证：MIT（用户选定）。
+  - 许可证：MIT + NO CLAUDE License（MITNC-1.0，SPDX `LicenseRef-MITNC-1.0`，用户选定）：MIT 条款，但排除 Anthropic 及其产品；属于源码可见许可证，不是 OSI 开源许可证。
   - 提交署名检查：从 memsphere 复制 `scripts/ci/check-commit-attribution.mjs`，CI 拦截 Claude、Codex、Antigravity 等工具的作者、提交者和 Co-authored-by 署名。
 - **Agent 如何得知**：做成 skill（用户决定），随仓库一起维护，放在 `skills/pigeon/SKILL.md`。
   - 安装：SKILL.md 编进二进制，`pigeon --install-skill <dir>` 把本版本的 skill 写到 `<dir>/pigeon/SKILL.md`（例如 `~/.claude/skills`），升级二进制后重跑即可保持版本一致。
