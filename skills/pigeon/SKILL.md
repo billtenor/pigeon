@@ -13,7 +13,8 @@ prefix, a command runs locally as usual.
 
 Run `pigeon --status`. It shows the bound host and remote directory, whether
 the host is reachable, and how many local files changed since the last push.
-If it reports no binding, do not bind one yourself: ask the user.
+If it reports no binding, bind only to a host the user named, directly or in
+project instructions; otherwise ask the user.
 
 ## Workflow
 
@@ -57,5 +58,9 @@ files in an editor.
   limit). Exit code 255 with an ssh error message means the connection
   failed. Neither says anything about the code. If the host is unreachable,
   run the command locally instead.
-- Do not use `--bind` or `--destroy` on your own. Choosing a machine and
-  deleting a remote directory are the user's decisions.
+- Bind only to a host the user named, directly or in project instructions;
+  otherwise ask. Choosing a machine is the user's decision.
+- The remote directory exists only to serve its local directory. When you
+  delete a bound local directory (for example removing a git worktree), run
+  `pigeon --destroy` in it first, without asking. Do not destroy while the
+  local directory stays.
