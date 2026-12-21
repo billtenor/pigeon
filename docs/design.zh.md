@@ -281,7 +281,7 @@ dir = "/home/gamer/pigeon/memsphere-master"        # 远端目录，绑定时已
   - 开源许可证：MIT（用户选定）。
   - 提交署名检查：从 memsphere 复制 `scripts/ci/check-commit-attribution.mjs`，CI 拦截 Claude、Codex、Antigravity 等工具的作者、提交者和 Co-authored-by 署名。
 - **Agent 如何得知**：做成 skill（用户决定），随仓库一起维护，放在 `skills/pigeon/SKILL.md`。
-  - 安装：把它软链接到 `~/.claude/skills/pigeon`，在所有项目和所有 session 中可用。
+  - 安装：SKILL.md 编进二进制，`pigeon --install-skill <dir>` 把本版本的 skill 写到 `<dir>/pigeon/SKILL.md`（例如 `~/.claude/skills`），升级二进制后重跑即可保持版本一致。
   - 等 pigeon 本身能用了再安装；在那之前装上，Agent 会去调用一个还不存在的命令。
   - 内容控制在必要的几条：
     - 什么时候用：当前目录（或上级目录）已绑定，并且要跑 CPU 密集、只依赖仓库内容的命令，比如 build、编译、测试、lint；

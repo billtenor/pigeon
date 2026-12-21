@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/billtenor/pigeon"
 	"github.com/billtenor/pigeon/internal/fileset"
 )
 
@@ -80,5 +81,25 @@ func TestCheckSize(t *testing.T) {
 		if !strings.Contains(msg, want) {
 			t.Errorf("message lacks %q:\n%s", want, msg)
 		}
+	}
+}
+
+func TestInstallSkill(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "skills")
+	for i := 0; i < 2; i++ { // second run replaces the first copy
+		if err := installSkill(dir); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "pigeon", "SKILL.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(pigeon.Skill) || !strings.HasPrefix(string(got), "---\nname: pigeon\n") {
+		t.Fatalf("installed skill does not match the embedded one")
+	}
+	entries, _ := os.ReadDir(filepath.Join(dir, "pigeon"))
+	if len(entries) != 1 {
+		t.Fatalf("leftover files: %v", entries)
 	}
 }
